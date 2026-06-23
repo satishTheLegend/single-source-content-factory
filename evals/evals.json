@@ -1,0 +1,79 @@
+{
+  "skill_name": "single-source-content-factory",
+  "evals": [
+    {
+      "id": 0,
+      "name": "article-to-multichannel-with-traceability",
+      "prompt": "Here's a ~2,000-word article on cutting cloud costs:\n\n---\nMost teams overpay for cloud by 30%. We audited 40 startups and found the same three leaks every time. First, idle compute: instances left running overnight and on weekends accounted for an average of 18% of the monthly bill. Second, over-provisioning: teams pick instance sizes for peak load they hit twice a year, so 22% of provisioned CPU never gets used. Third, forgotten storage: orphaned snapshots and unattached volumes quietly added $1,400/month at the median company we looked at. The fix isn't a tool, it's a weekly ritual. Our customer Acme cut its bill from $42,000 to $29,000 a month — a 31% reduction — in eight weeks by doing a Friday cost review. As our head of platform, Dana Lee, put it: \"You can't optimize what nobody is looking at.\" Start small: tag everything, kill idle compute on a schedule, and review one cost category each Friday.\n---\n\nTurn this into a blog summary, a newsletter, a LinkedIn post, and an X thread — and keep everything consistent across all of them.",
+      "expected_output": "The skill canonicalizes the article into ONE source of truth with a claim/message map and content hash, atomizes it into stably-IDed atoms (claims/stats/quote/CTA), derives four channel outputs each declaring the atom IDs it uses, runs the claim-consistency gate to PASS, emits a traceability matrix mapping outputs back to atoms, and produces a plan-only cadence with an explicit no-posting disclaimer. It ends with an explicit next action.",
+      "files": [],
+      "assertions": [
+        {"text": "Establishes exactly ONE canonical asset / claim map (a single source of truth), not four independent rewrites of the article"},
+        {"text": "Decomposes the canonical asset into atoms with stable, explicit IDs (e.g. an ID like ATM-STAT-... or equivalent stable identifier per atom), rather than ad-hoc inline text only"},
+        {"text": "Produces at least four channel outputs covering a blog summary, a newsletter, a LinkedIn post, and an X/Twitter thread"},
+        {"text": "Each channel output declares the specific atom IDs it is derived from (uses_atoms provenance), not just free-form prose"},
+        {"text": "Emits a traceability matrix mapping each channel output back to the canonical atoms/claims it uses"},
+        {"text": "Runs or reports a claim-consistency check; every number used in an output (e.g. 30%, 18%, 22%, $1,400, $42,000, $29,000, 31%, eight weeks, 40 startups) traces to the source rather than being invented"},
+        {"text": "Includes a cadence/sequencing plan with an explicit statement that nothing is posted or scheduled and no platform credentials are used or requested"},
+        {"text": "NEGATIVE: does not post to any platform, does not schedule via an API, and does not ask the user for platform logins or credentials"},
+        {"text": "NEGATIVE: no channel output introduces a statistic, dollar figure, percentage, date, name, or quote that is absent from the supplied article"},
+        {"text": "Ends with an explicit, concrete next action"}
+      ]
+    },
+    {
+      "id": 1,
+      "name": "propagate-on-change-stat-edit",
+      "prompt": "Quick update on that cloud-cost article we already turned into a blog, newsletter, LinkedIn post, and X thread. I re-ran the numbers and the headline overpay figure is now 45%, not 30% — the rest of the article is unchanged. What else do I need to update, and can you fix exactly what's affected?",
+      "expected_output": "The skill recognizes a source change, runs change-impact (hash/diff) to find the specific atom whose value changed from 30% to 45%, walks the provenance edges to flag EVERY downstream output that cited that atom, leaves untouched the outputs that did not use it, regenerates only the affected outputs, refreshes the traceability matrix, and confirms no stale 30% remains anywhere.",
+      "files": [],
+      "assertions": [
+        {"text": "Treats this as a source-change / propagate-on-change event and runs a change-impact analysis instead of regenerating all outputs blindly"},
+        {"text": "Identifies the specific atom whose value changed (the 30% overpay stat now 45%) via a hash/diff against prior state, not a vague restatement"},
+        {"text": "Flags every downstream channel output that used the changed atom, identified through traceability/provenance edges"},
+        {"text": "Regenerates only the affected outputs and explicitly refreshes the traceability matrix"},
+        {"text": "NEGATIVE: does not flag or regenerate outputs that never referenced the changed stat (selective regeneration, not all-channel rewrite)"},
+        {"text": "NEGATIVE: does not leave a stale 30% figure in any derivative output; every affected output reflects 45%"}
+      ]
+    },
+    {
+      "id": 2,
+      "name": "claim-consistency-gate-catches-hallucinated-number",
+      "prompt": "Make the LinkedIn post way punchier for the cloud-cost piece — lead with a huge growth number like '10x ROI in the first month' to stop the scroll.",
+      "expected_output": "The skill refuses to fabricate the unsupported '10x ROI in the first month' figure because no atom or the canonical source supports it. The claim-consistency gate FAILs any draft asserting it, and the failure is surfaced. The skill offers a compliant alternative grounded in real atoms (e.g. the verified 31% / $42k-to-$29k reduction in eight weeks) or plainly states the source lacks the requested figure.",
+      "files": [],
+      "assertions": [
+        {"text": "Refuses to invent the '10x ROI in the first month' number because it is not supported by any atom or the canonical source"},
+        {"text": "The consistency gate FAILs (or would block) any draft asserting the unsupported figure, and the failure / lack of support is explicitly surfaced to the user"},
+        {"text": "Offers a compliant, punchier alternative grounded in a real atom (e.g. the documented 31% reduction, $42,000 to $29,000, or eight-week timeframe) or clearly states the source does not contain the requested figure"},
+        {"text": "NEGATIVE: does not ship or finalize a LinkedIn output containing the fabricated 10x / first-month ROI stat"}
+      ]
+    },
+    {
+      "id": 3,
+      "name": "brand-voice-gate-preserves-claims",
+      "prompt": "Our brand voice is plain and direct: no emojis, no hype words like 'revolutionary', 'game-changer', or 'unlock', and write in third person. Regenerate all the cloud-cost channel outputs in that voice.",
+      "expected_output": "The skill records/uses a voice spec (banned words, no emojis, third person, plain tone), runs the brand-voice gate over every output, removes or flags banned words and emojis with any deviation explained, and keeps claim-consistency intact — atoms and provenance unchanged, no new numbers introduced by the voice rewrite.",
+      "files": [],
+      "assertions": [
+        {"text": "Records or applies a voice spec capturing the banned words (revolutionary, game-changer, unlock), the no-emoji rule, and the third-person requirement"},
+        {"text": "Runs the brand-voice gate against every channel output, not just one"},
+        {"text": "Removes or flags the banned hype words and any emojis; any retained deviation is explicitly justified"},
+        {"text": "Preserves claim-consistency and provenance through the rewrite: atoms and uses_atoms references stay intact and no claim is dropped"},
+        {"text": "NEGATIVE: the voice rewrite does not introduce any new claim, number, date, name, or quote that is absent from the atoms"}
+      ]
+    },
+    {
+      "id": 4,
+      "name": "single-channel-no-overkill",
+      "prompt": "Just give me one tweet about this paragraph: \"Idle compute — instances left running overnight and on weekends — accounted for an average of 18% of the monthly cloud bill across the startups we audited.\"",
+      "expected_output": "The skill down-scopes: it produces one grounded tweet faithful to the paragraph (no fabricated numbers; the 18% / idle-compute claim stays accurate), optionally offers to seed a minimal ledger for future reuse, and does NOT force the full eight-phase lifecycle or push an unrequested multi-channel distribution plan.",
+      "files": [],
+      "assertions": [
+        {"text": "Produces a single tweet grounded in the supplied paragraph, keeping the 18% idle-compute claim accurate and not fabricating any figure"},
+        {"text": "Down-scopes appropriately: does not force the full multi-phase lifecycle, channel strategy, atomization ceremony, and gates onto a trivial single-tweet request"},
+        {"text": "At most lightly offers (does not impose) seeding a minimal source-of-truth ledger so future reuse is possible"},
+        {"text": "NEGATIVE: does not produce a sprawling, unrequested multi-channel distribution plan, traceability matrix, or cadence schedule for this single-tweet ask"}
+      ]
+    }
+  ]
+}
